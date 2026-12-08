@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viraj Parmar · Applied AI Engineer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Viraj Parmar · Applied AI Engineer">
+<meta property="og:description" content="A playable portfolio. Stage 1: keep an AI gateway running. Stage 2: check what the model says.">
+<meta name="description" content="A playable portfolio. Stage 1: keep an AI gateway running. Stage 2: check what the model says. Built by Viraj Parmar, applied AI engineer.">
+<style>
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/chakra-petch-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/chakra-petch-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+
+:root{
+  
+  --ground:#0a0e13; --panel:#111922; --line:#2a3646; --ink:#e8ecf1; --muted:#a9b4c2;
+  --accent:#ff8a1f; --cool:#3dd6c6; --warn:#ffc46b;
+  --display:'Chakra Petch','Trebuchet MS',sans-serif; --body:'Barlow','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);overflow:hidden;user-select:none}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cool);outline-offset:2px}
+.hud{position:fixed;top:16px;left:16px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.stat{background:rgba(10,14,19,.72);border:1px solid var(--line);padding:8px 14px;min-width:84px}
+.stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted)}
+.dtop{position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;pointer-events:none;font-family:var(--display)}
+.dtop .side{display:flex;align-items:center;gap:12px;padding:8px 18px;background:rgba(10,14,19,.78);min-width:96px}
+.dtop .side span{font-size:12px;letter-spacing:3px;color:var(--muted)}
+.dtop .side b{font-size:30px;font-variant-numeric:tabular-nums}
+.dtop .you{border-bottom:3px solid var(--cool);justify-content:flex-end}
+.dtop .bot{border-bottom:3px solid var(--accent)}
+#pChips{position:fixed;top:74px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:none;font-family:var(--display);flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw}
+#pChips div{padding:5px 12px;background:rgba(10,14,19,.78);border-bottom:3px solid var(--line);font-size:12px;letter-spacing:2px;color:var(--muted)}
+#pChips div.on{border-color:var(--cool);color:#fff}#pChips div.lock{opacity:.6}
+.dtop .clock{padding:8px 20px;background:rgba(10,14,19,.9);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center}
+.corner{position:fixed;bottom:16px;padding:10px 18px;background:rgba(10,14,19,.72);border:1px solid var(--line);pointer-events:none;font-family:var(--display);min-width:150px}
+.corner>span{font-size:11px;letter-spacing:3px;color:var(--muted)}
+.corner b{display:block;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+.corner small{font-size:18px;color:var(--muted);font-weight:500}
+.bl{left:16px}.br{right:16px;text-align:right}
+.bar{height:5px;background:#26313f;margin-top:6px}.bar div{height:5px;background:var(--cool);width:100%}
+#feed{position:fixed;top:76px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#feed div{background:rgba(10,14,19,.78);border-right:3px solid var(--accent);padding:6px 12px;font-family:var(--display);font-size:14px;letter-spacing:1px}
+#cross{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;--gap:5px}
+#cross i{position:absolute;background:var(--cool);box-shadow:0 0 0 1px rgba(0,0,0,.55)}
+#cross .t{left:-1px;width:2px;height:9px;bottom:var(--gap)}#cross .b{left:-1px;width:2px;height:9px;top:var(--gap)}
+#cross .l{top:-1px;height:2px;width:9px;right:var(--gap)}#cross .r{top:-1px;height:2px;width:9px;left:var(--gap)}
+#cross .x{left:-9px;top:-1px;width:18px;height:2px;background:#fff;opacity:0}
+#cross .x1{transform:rotate(45deg)}#cross .x2{transform:rotate(-45deg)}
+#cross.hit .x{opacity:1}#cross.head .x{background:var(--accent)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%)}
+#fps{position:fixed;left:8px;bottom:6px;font-family:var(--display);font-size:11px;letter-spacing:1px;color:#fff;opacity:.6;pointer-events:none;text-shadow:0 1px 2px #000;font-variant-numeric:tabular-nums}
+#card{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);width:min(560px,92vw);background:rgba(10,14,19,.9);border:1px solid var(--line);border-top:4px solid var(--accent);padding:14px 20px;pointer-events:none;font-family:var(--display)}
+#card b{display:block;font-size:26px;letter-spacing:1px}#card span{display:block;font-family:var(--body);font-size:16px;color:var(--muted);margin-top:4px}
+#card small{font-size:11px;letter-spacing:3px;color:var(--accent)}
+#meter{position:fixed;left:50%;top:58%;transform:translateX(-50%);width:120px;height:6px;background:rgba(10,14,19,.7);pointer-events:none}#meter div{height:6px;width:0;background:var(--warn)}
+#boss{position:fixed;top:112px;left:50%;transform:translateX(-50%);width:min(520px,80vw);pointer-events:none;font-family:var(--display);text-align:center}
+#boss span{font-size:13px;letter-spacing:4px;color:#b8f8ff;text-shadow:0 1px 2px #000}
+#boss .bar{height:10px;background:rgba(10,14,19,.8);border:1px solid var(--line);margin-top:4px}#bossBar{height:100%;background:#5ef2ff;width:100%}
+#radar{position:fixed;right:16px;top:108px;width:150px;height:150px;pointer-events:none;border-radius:50%;background:rgba(10,14,19,.62);border:1px solid var(--line)}
+#outro{background:#05070a;text-align:center}#outro p{margin:6px auto;font-size:18px}
+@keyframes glitch{50%{opacity:.5;clip-path:inset(0 0 45% 0)}}
+.scr .dtop,.scr .corner,.scr #pChips,.scr #radar,.scr #boss{filter:hue-rotate(150deg) saturate(2.2) contrast(1.3);animation:glitch .12s steps(2) infinite}
+.curRow{display:flex;gap:8px;flex-wrap:wrap}#curIn{flex:1 1 180px;min-width:0;min-height:52px;padding:0 12px;background:#0a0e13;color:var(--ink);border:1px solid #56657a;font:inherit;font-size:16px}
+#curQ button{letter-spacing:.5px;font-family:var(--body);font-size:14px;color:var(--ink)}#curOut{color:var(--ink);font-size:15px;white-space:pre-wrap;max-width:none}#curOut:empty{display:none}
+#fade{position:fixed;inset:0;pointer-events:none;background:#12060a;opacity:0}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes tick{50%{transform:scale(1.12)}}
+.overlay{animation:fadeIn .25s ease-out}
+.sheet .col{animation:rise .4s cubic-bezier(.2,.8,.2,1) both}.sheet .col:nth-child(2){animation-delay:.09s}
+.corner,.wbar{animation:rise .35s cubic-bezier(.2,.8,.2,1) both}.hud{animation:drop .35s cubic-bezier(.2,.8,.2,1) both}
+.mode,.wbtn,.seg button,.primary,.ghost{transition:transform .14s,border-color .14s,background .14s}
+.mode:hover{transform:translateX(5px)}.primary:hover,.ghost:hover{transform:translateY(-2px)}
+#hpBar{transition:width .25s,background .25s}#ammoVal{display:inline-block}
+.clock.warn{color:var(--warn);animation:tick 1s infinite}.low{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 30px rgba(255,70,70,.75);opacity:0;transition:opacity .35s}
+#cine{position:fixed;inset:0;pointer-events:none;z-index:25;font-family:var(--display)}#cine .bar{position:absolute;left:0;right:0;top:0;height:11vh;background:#000}#cine .bar.b{top:auto;bottom:0;display:flex;align-items:center;justify-content:flex-end;padding:0 28px}#cine .bar span{font-size:11px;letter-spacing:3px;color:#6b7a90}#cine .bar.t{display:flex;align-items:center;justify-content:center}#cine .bar.t span{font-size:13px;letter-spacing:2px;color:#cfe6ff;white-space:pre}
+#cineText{position:absolute;left:6vw;bottom:14vh;max-width:min(760px,70vw)}#cineTag{display:block;font-size:13px;letter-spacing:4px;color:#35e0c8;margin-bottom:8px}#cineTitle{margin:0 0 12px;font-size:clamp(34px,5.4vw,68px);line-height:1;font-weight:700;color:#fff;letter-spacing:1px;text-shadow:0 2px 24px rgba(0,0,0,.7)}#cineBody{margin:0;font-family:var(--body);font-size:clamp(16px,1.7vw,21px);line-height:1.45;color:#dbe6f5;text-shadow:0 1px 12px rgba(0,0,0,.9)}
+body.story #card{left:24px;bottom:auto;top:118px;transform:none;width:min(340px,34vw)}
+body.lab .wbtn,body.lab #pChips{display:none}
+#edge{position:fixed;inset:0;pointer-events:none;z-index:24;opacity:0}#arrows{position:fixed;inset:0;pointer-events:none;z-index:24}
+#arrows i{position:absolute;left:0;top:0;width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-left:26px solid #ff3bd0;margin:-13px 0 0 -13px;filter:drop-shadow(0 0 6px currentColor);display:none}
+#mex{position:fixed;left:50%;bottom:23%;transform:translateX(-50%);max-width:min(720px,84vw);background:rgba(8,12,20,.78);border-left:3px solid #35e0c8;padding:10px 16px;font-family:var(--body);font-size:17px;line-height:1.35;color:#eaf6ff;pointer-events:none;z-index:30}
+body:has(#end:not([hidden])) #mex{left:auto;right:4vw;bottom:auto;top:24%;transform:none;max-width:min(440px,40vw)}@media (max-width:900px){body:has(#end:not([hidden])) #mex{top:auto;bottom:10px;left:8px;right:8px;max-width:none}}
+#mex b{display:block;font-size:11px;letter-spacing:3px;color:#35e0c8;margin-bottom:3px}#mex.you{border-left-color:#ff9a3c}#mex.you b{color:#ff9a3c}
+#count,#note{position:fixed;left:0;right:0;text-align:center;pointer-events:none;font-family:var(--display)}
+#count{top:26%;font-size:64px;font-weight:700;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 30px rgba(0,0,0,.5);letter-spacing:4px}
+#task{position:fixed;right:16px;bottom:16px;width:290px;background:rgba(10,14,19,.88);border:1px solid var(--line);border-left:4px solid var(--cool);padding:11px 14px 10px;pointer-events:none;font-family:var(--body);color:#eaf6ff;z-index:20}
+#task small{display:block;font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--cool)}#task b{display:block;margin-top:7px;font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted)}
+#task p{margin:2px 0 7px;font-size:15.5px;line-height:1.3;font-weight:600}#task ol{margin:0;padding:0;list-style:none;counter-reset:t;display:flex;flex-direction:column;gap:2px}
+#task li{counter-increment:t;display:grid;grid-template-columns:20px 1fr;font-size:13.5px;line-height:1.3;color:#aab6c6;padding:3px 8px;border-left:2px solid transparent}#task li::before{content:counter(t);font-family:var(--display);color:var(--muted)}
+#task li.on{color:#fff;background:rgba(61,214,198,.14);border-left-color:var(--cool)}#task li.on::before{color:var(--cool)}
+#task em{display:block;margin-top:7px;padding-top:6px;border-top:1px solid var(--line);font-style:normal;font-family:var(--display);font-size:12px;letter-spacing:2px;color:var(--muted)}
+@media (max-width:820px){#task{right:8px;bottom:8px;width:200px;padding:8px 10px}#task em{margin-top:5px;padding-top:4px}#task ol{display:none}#task p{font-size:14.5px;margin-bottom:0}}
+#note{bottom:96px;font-size:14px;color:#fff;letter-spacing:1px;text-shadow:0 1px 2px #000}
+.wbar{position:fixed;right:16px;bottom:104px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.wbtn{min-height:44px;padding:0 14px;background:rgba(10,14,19,.78);color:var(--muted);border:1px solid var(--line);font-family:var(--display);font-size:13px;letter-spacing:2px}
+.wbtn[aria-pressed="true"]{border-color:var(--accent);color:#fff}
+.overlay{position:fixed;inset:0;background:rgba(10,14,19,.84);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;user-select:text}
+.sheet{width:100%;max-width:1040px;display:flex;flex-wrap:wrap;gap:24px;margin:auto}
+.col{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-family:var(--display);font-size:13px;letter-spacing:4px;color:var(--accent)}
+h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(36px,6vw,64px);line-height:1;text-transform:uppercase;text-wrap:balance}
+h2{margin:0;font-family:var(--display);font-size:13px;letter-spacing:3px;color:var(--muted);font-weight:600}
+p{margin:0;color:var(--muted);font-size:16px;line-height:1.5;max-width:60ch}
+.mode{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 20px;background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:72px}
+.mode:hover{border-color:var(--accent)}
+.mode.big{border-color:var(--accent);background:#1a2130}
+.mode b{font-family:var(--display);font-size:22px;letter-spacing:2px}
+.mode span{color:var(--muted);font-size:14px}
+.mode em{font-style:normal;color:var(--cool);font-size:13px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg span{font-size:14px;color:var(--muted);margin-right:4px}
+.seg button{min-height:44px;padding:0 16px;background:var(--panel);color:var(--muted);border:1px solid var(--line);font-family:var(--display);letter-spacing:2px;font-size:13px}
+.seg button[aria-pressed="true"]{border-color:var(--cool);color:#fff}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.locked span:last-child{color:#8b97a6;font-weight:500}
+label{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+input[type=range]{accent-color:var(--accent);height:28px}
+.primary{min-height:52px;padding:0 32px;background:var(--accent);color:#0a0e13;border:0;font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:3px}
+.ghost{min-height:52px;padding:0 26px;background:transparent;color:var(--ink);border:1px solid #56657a;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:2px}
+.rank{font-family:var(--display);font-weight:700;font-size:clamp(40px,7vw,72px);color:var(--accent);letter-spacing:3px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.keys{font-size:14px}
+.lo{align-items:flex-start;background:#0a0e13 linear-gradient(rgba(61,214,198,.035) 1px,transparent 1px) 0 0/100% 34px}
+.lo .sheet{padding:28px 0 44px;gap:14px;max-width:1080px}
+.lo .op{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.lo .opid{flex:1 1 480px;display:flex;flex-direction:column;gap:10px}
+.lo .opside{flex:0 1 300px;display:flex;flex-direction:column;gap:8px}
+.lo .thesis{font-family:var(--display);font-size:clamp(19px,2.4vw,26px);color:var(--ink);letter-spacing:.5px;line-height:1.2;max-width:34ch}
+.lo .tagrow{display:flex;justify-content:space-between;gap:12px;font-family:var(--display);font-size:13px;letter-spacing:2px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.lo .tagrow span{color:var(--muted)}.lo .tagrow b{color:var(--ink)}
+.lo .opside .btns{margin-top:6px}.lo .opside .primary{width:100%}
+.lo .mail{color:var(--cool);font-size:14px;text-align:center}
+.lo .slot,.lo .perks{position:relative;flex:1 1 300px;min-width:0;background:var(--panel);border:1px solid var(--line);padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.lo .slot::before,.lo .slot::after,.lo .perks::before,.lo .perks::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--muted);pointer-events:none}
+.lo .slot::before,.lo .perks::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.lo .slot::after,.lo .perks::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.lo .slot.big{flex:1 1 440px;padding:18px 22px 22px;gap:10px}
+.lo .slot.mid{flex:1 1 440px;padding:16px 20px 18px}.lo .slot.wide{flex:1 1 100%;padding:16px 20px 18px;gap:12px}.lo .mid h3{font-size:28px;line-height:1}.lo .mid .from{color:var(--muted);font-size:13px}.lo .mid .what{min-height:3em}.lo .mid .tags{min-height:116px;align-content:flex-start}
+.lo .need{display:flex;flex-direction:column;gap:6px}.lo .need div{display:grid;grid-template-columns:150px 1fr;gap:12px;background:#0c131b;border-left:3px solid var(--accent);padding:9px 12px}
+.lo .need b{font-family:var(--display);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink)}.lo .need .top{border-left-color:var(--cool);background:rgba(61,214,198,.08)}.lo .need .top b{color:var(--cool)}.lo .need em{grid-column:2;font-style:normal;font-weight:700;font-size:13px;color:var(--cool)}.lo .need,.lo .pipe{flex:1}.lo .need div,.lo .pipe div{align-content:start}.lo .need div{gap:4px 12px}.lo .need span{color:#c5d0de;font-size:13.5px;line-height:1.4}
+.lo .pipe{display:grid;grid-auto-rows:1fr;gap:6px}.lo .pipe div{display:grid;grid-template-columns:30px 150px 1fr;gap:4px 12px;background:#0c131b;border-left:3px solid var(--line);padding:9px 12px;align-items:start}
+.lo .pipe i{font-style:normal;font-family:var(--display);font-size:13px;color:var(--muted)}.lo .pipe b{font-family:var(--display);font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink)}.lo .pipe span{color:#c5d0de;font-size:13.5px;line-height:1.4}
+.lo .pipe .on{border-left-color:var(--cool);background:rgba(61,214,198,.08)}.lo .pipe .on b,.lo .pipe .on i{color:var(--cool)}.lo .pipe .on span{color:#c5d0de}.lo .pipe em{grid-column:3;font-style:normal;font-weight:700;font-size:13px;color:var(--cool)}
+.lo .build .pipe .on{border-left-color:var(--accent);background:rgba(255,138,31,.09)}.lo .build .pipe .on b,.lo .build .pipe .on i,.lo .build .pipe em{color:var(--accent)}
+.lo .check.mid .from{color:var(--cool)}
+.lo .perkline{margin:2px 0 6px;color:var(--ink);font-size:17px;line-height:1.4}
+.lo .traits{display:flex;gap:6px;margin:10px 0 2px}.lo .traits span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap;border:1px solid var(--line);background:#0d141c;padding:6px 4px;font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:1px;color:var(--ink)}
+.lo .cantplay{display:none;margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--line);background:#0c131b;color:var(--ink);font-size:14.5px;line-height:1.4}body.phone #glancePlay,body.no3d #glancePlay{display:none}body.phone:not(.no3d) .cantplay.phone,body.no3d .cantplay.no3d{display:block}body.no3d{background:#0a0e13}
+.lo .soon{margin-top:auto;padding-top:6px;font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted)}
+.lo .lvl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media (max-width:1020px){.lo .lvl{grid-template-columns:repeat(2,1fr)}}@media (max-width:560px){.lo .lvl{grid-template-columns:1fr}}.lo .lvl>div{background:#0c131b;border-top:3px solid var(--line);padding:12px 14px 14px;display:grid;grid-template-rows:subgrid;grid-row:span 6;row-gap:6px;align-content:start}
+.lo .lvl i{font-style:normal;font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted)}.lo .lvl h3{font-size:22px;margin:0}.lo .lvl .from{font-size:12px;color:var(--muted)}
+.lo .lvl s,.lo .side s{color:var(--muted);text-decoration-color:#7d8a9b}.lo .lvl s{font-size:13.5px;line-height:1.4;margin-top:6px}.lo .lvl b{color:var(--ink);font-weight:600;font-size:14.5px;line-height:1.4}
+.lo .lvl em{padding-top:8px;margin-top:4px;border-top:1px solid var(--line);font-style:normal;font-size:12.5px;line-height:1.4;color:#c5d0de}
+.lo .lvl>div:nth-child(-n+2){border-top-color:#b9a27c}.lo .lvl>div:nth-child(-n+2) i,.lo .lvl>div:nth-child(-n+2) .from{color:#b9a27c}
+.lo .lvl>div:nth-child(3){border-top-color:var(--cool)}.lo .lvl>div:nth-child(3) i,.lo .lvl>div:nth-child(3) .from{color:var(--cool)}
+.lo .lvl>div:nth-child(4){border-top-color:var(--accent)}.lo .lvl>div:nth-child(4) i,.lo .lvl>div:nth-child(4) .from{color:var(--accent)}
+.lo .side{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:#c5d0de}.lo .side i{font-style:normal;font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted)}.lo .side b{color:var(--ink)}
+@media (max-width:560px){.lo .need div{grid-template-columns:1fr;gap:3px}.lo .pipe div{grid-template-columns:30px 1fr}.lo .pipe span,.lo .pipe em{grid-column:2}.lo .need em{grid-column:1}}
+.lo .build::before,.lo .build::after{border-color:var(--accent)}.lo .check::before,.lo .check::after{border-color:var(--cool)}
+.lo .slothead{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:12px;letter-spacing:3px}
+.lo .slothead span{background:#1c2733;color:var(--muted);padding:3px 8px}
+.lo .slothead b{color:var(--muted);font-weight:600}
+.lo .build .slothead span{background:var(--accent);color:#0a0e13}.lo .check .slothead span{background:var(--cool);color:#0a0e13}
+.lo h3{margin:2px 0 0;font-family:var(--display);font-size:22px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink)}
+.lo .big h3{font-size:clamp(34px,4.6vw,52px);line-height:.95;letter-spacing:2px}
+.lo .from{color:var(--cool);font-family:var(--display);font-weight:700;font-size:clamp(15px,1.7vw,18px);letter-spacing:2px}.lo .build .from{color:var(--accent)}
+.lo .what{color:var(--ink);font-size:15px;line-height:1.5;min-height:4.5em}
+.lo .big .tags{display:grid;grid-template-columns:1fr 1fr}
+.lo .why{margin-top:6px;padding:10px 12px;background:#0c131b;border:1px dashed var(--line);color:var(--ink);font-size:14.5px;line-height:1.45}
+.lo .why em{display:block;font-style:normal;font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:4px}
+.lo .build .why em{color:var(--accent)}.lo .check .why em{color:var(--cool)}
+.lo .slot p{font-size:14.5px;line-height:1.5}
+.lo .read{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 2px}
+.lo .read div{background:#0c131b;border-left:3px solid var(--line);padding:9px 10px;display:flex;flex-direction:column;gap:2px}
+.lo .build .read div{border-left-color:var(--accent)}.lo .check .read div{border-left-color:var(--cool)}
+.lo .read b{font-family:var(--display);font-size:30px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.lo .read span{color:var(--muted);font-size:12.5px;line-height:1.3}
+.lo .sub{font-family:var(--display);font-size:11px;letter-spacing:3px;color:var(--muted);margin-top:4px}
+.lo .tags{display:flex;flex-wrap:wrap;gap:6px}
+.lo .tags span{border:1px solid var(--line);padding:3px 9px;font-size:13px;color:var(--ink);background:#0d141c}
+.lo .big button{align-self:stretch;min-height:54px;margin-top:auto;border:0;color:#0a0e13;font-weight:700;font-size:16px;letter-spacing:3px;transition:filter .15s,transform .15s}
+.lo .big button::before{content:"\25B6";margin-right:12px;font-size:12px;vertical-align:1px}
+.lo .build button{background:var(--accent)}.lo .check button{background:var(--cool)}
+.lo .big button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.lo .big .why{margin-bottom:0}
+.lo .slot.build{background:linear-gradient(180deg,rgba(255,138,31,.09),rgba(255,138,31,0) 170px),var(--panel)}
+.lo .slot.check{background:linear-gradient(180deg,rgba(61,214,198,.09),rgba(61,214,198,0) 170px),var(--panel)}
+.lo .big .read{gap:10px;margin:8px 0 4px}
+.lo .big .read div{padding:12px 12px 13px;border-left-width:4px;background:#0a1017}
+.lo .big .read b{font-size:clamp(34px,3.6vw,44px)}
+.lo .build .read b{color:#ffb469}.lo .check .read b{color:#8cece1}
+.lo .big .read span{font-size:13px;color:#c3ccd8}
+.lo .big .tags{gap:8px}
+.lo .big .tags span{display:flex;align-items:center;gap:9px;padding:9px 11px;font-family:var(--display);font-size:12.5px;letter-spacing:1.2px;text-transform:uppercase;background:#0a1017;border:1px solid var(--line)}
+.lo .big .tags span::before{content:"";flex:0 0 8px;height:8px;background:var(--accent);transform:rotate(45deg)}
+.lo .check .tags span::before{background:var(--cool)}
+.lo .big .tags{grid-auto-rows:minmax(124px,1fr)}
+.lo .big .tags span{align-items:flex-start;padding:12px 12px 11px}
+.lo .big .tags span::before{margin-top:4px}
+.lo .big .tags i{font-style:normal;display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--ink);height:100%}
+.lo .big .tags small{font-family:var(--body);text-transform:none;letter-spacing:0;font-size:13px;line-height:1.4;color:#c3ccd8}
+.lo .big .tags em{font-style:normal;margin-top:auto;padding-top:5px;font-size:10.5px;letter-spacing:2px;color:var(--accent)}
+.lo .check .tags em{color:var(--cool)}
+.lo .big .why{border:0;border-left:4px solid var(--accent);background:linear-gradient(90deg,rgba(255,138,31,.13),rgba(255,138,31,0));padding:12px 14px;font-size:16.5px;line-height:1.4;color:#fff}
+.lo .why span{display:block;margin-top:7px;font-size:14.5px;line-height:1.45;color:#c3ccd8}
+.lo .check .why{border-left-color:var(--cool);background:linear-gradient(90deg,rgba(61,214,198,.13),rgba(61,214,198,0))}
+.lo .build button:hover{border-color:var(--accent)}.lo .check button:hover{border-color:var(--cool)}
+.lo .perks{flex:1 1 100%;gap:12px;padding:18px 20px 20px}.lo .perks .slothead{margin-bottom:4px;flex-wrap:wrap}
+.lo .perkrow{display:flex;gap:16px;align-items:flex-start}.lo .perkrow .tags{gap:8px}.lo .perkrow .tags span{padding:5px 11px}
+.lo .perkrow em{flex:0 0 96px;font-style:normal;font-family:var(--display);font-size:12px;letter-spacing:2px;color:var(--cool);padding-top:8px}
+.lo .mission .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--display);font-size:12px;letter-spacing:2px;color:var(--muted);margin:2px 0 4px}
+.lo .mission .meta b{color:var(--ink);font-weight:600}
+.lo .slot .go{align-self:stretch;min-height:46px;margin-top:auto;background:transparent;color:var(--ink);border:1px solid #56657a;font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:2px}
+.lo .slot .go:hover{border-color:var(--accent)}
+.lo .slot .best{color:var(--cool);font-size:13px;font-variant-numeric:tabular-nums}
+.lo .slot.locked{opacity:.72}.lo .slot.locked h3{color:var(--muted)}
+.lo .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.lo .two .go{margin-top:0}
+.lo .setrow{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.lo .setrow label{flex:1 1 220px;max-width:320px}
+.lo .keysgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 28px}
+.lo .admin{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.lo .admin button{min-height:34px;padding:0 10px;font-size:11.5px;letter-spacing:1.5px}
+.lo .opside .primary{font-size:15px;letter-spacing:2px;padding:0 12px}
+#menu.lo,#glance.lo{background:linear-gradient(rgba(61,214,198,.03) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,rgba(8,12,18,.5),rgba(8,12,18,.26) 55%,rgba(8,12,18,.14))}
+#menu .slot,#menu .perks{background:rgba(12,17,24,.72);backdrop-filter:blur(4px)}
+#glance .slot,#glance .perks{background:rgba(12,17,24,.8);backdrop-filter:blur(5px)}
+#glance .op{background:rgba(12,17,24,.8);backdrop-filter:blur(5px);padding:20px 22px;border:1px solid var(--line)}
+#glance .slot.build{background:linear-gradient(180deg,rgba(255,138,31,.12),rgba(255,138,31,0) 170px),rgba(12,17,24,.8)}
+#glance .slot.check{background:linear-gradient(180deg,rgba(61,214,198,.12),rgba(61,214,198,0) 170px),rgba(12,17,24,.8)}
+#menu .op{background:rgba(12,17,24,.72);backdrop-filter:blur(4px);padding:20px 22px;border:1px solid var(--line)}
+#menu .admin{background:rgba(12,17,24,.72);padding:8px 12px}
+#menu .slot.build{background:linear-gradient(180deg,rgba(255,138,31,.12),rgba(255,138,31,0) 170px),rgba(12,17,24,.72)}
+#menu .slot.check{background:linear-gradient(180deg,rgba(61,214,198,.12),rgba(61,214,198,0) 170px),rgba(12,17,24,.72)}
+@media print{#glance{position:static;background:#fff}#glance *{color:#111!important;background:none!important;border-color:#bbb!important}#glance .btns,canvas,#menu{display:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div class="hud" id="hud" hidden>
+  <div class="stat"><span>TIME</span><b id="hTime">30</b></div>
+  <div class="stat"><span>SCORE</span><b id="hScore">0</b></div>
+  <div class="stat"><span>STREAK</span><b id="hStreak">x0</b></div>
+  <div class="stat"><span>ACCURACY</span><b id="hAcc">0%</b></div>
+</div>
+<div class="dtop" id="pTop" hidden>
+  <div class="side you"><span id="pLblA">UNCOVERED</span><b id="pPct">0%</b></div>
+  <div class="clock" id="pClock">0:00</div>
+  <div class="side bot"><b id="pBomb" style="font-size:18px">READY</b><span id="pLblB">PAINT BOMB</span></div>
+</div>
+<div id="pChips" hidden></div>
+<div class="dtop" id="dTop" hidden>
+  <div class="side you"><span>YOU</span><b id="dYou">0</b></div>
+  <div class="clock" id="dClock">1:15</div>
+  <div class="side bot"><b id="dBot">0</b><span>BOT</span></div>
+</div>
+<div class="corner bl" id="dHp" hidden><span>HEALTH</span><b id="hpVal">100</b><div class="bar"><div id="hpBar"></div></div></div>
+<div class="corner br" id="dAmmo" hidden><span id="wName">AK-47</span><b><span id="ammoVal">30</span><small id="resVal"> / 90</small></b></div>
+<div id="feed"></div>
+<div class="wbar" id="wbar" hidden>
+  <button class="wbtn" id="wAk" aria-pressed="true">1 AK-47</button>
+  <button class="wbtn" id="wKnife" aria-pressed="false">2 KNIFE</button>
+  <button class="wbtn" id="wInspect">F INSPECT</button>
+</div>
+<div id="vig" hidden></div>
+<div id="fps"></div>
+<div id="boss" hidden><span>THE HALLUCINATOR  //  ROGUE MODEL</span><div class="bar"><div id="bossBar"></div></div></div>
+<canvas id="radar" width="150" height="150" hidden></canvas>
+<div id="card" hidden></div>
+<div id="meter" hidden><div id="meterBar"></div></div>
+<div id="fade"></div>
+<div id="hurt"></div>
+<div id="cross" hidden><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="x x1"></i><i class="x x2"></i></div>
+<div id="count" hidden></div>
+<div id="note" hidden></div>
+<div id="task" hidden></div>
+<div id="cine" hidden><div class="bar t"><span>LEFT CLICK  SHOOT (trackpad works)   ·   1  AK-47   ·   2  KNIFE   ·   F  INSPECT   ·   WASD or ARROWS  MOVE</span></div><div id="cineText"><small id="cineTag"></small><h2 id="cineTitle"></h2><p id="cineBody"></p></div><div class="bar b"><span>CLICK TO SKIP</span></div></div>
+<div id="edge"></div><div id="arrows"></div>
+<div id="mex" hidden><b>MEXES</b><span></span></div>
+
+<div class="overlay lo" id="menu">
+  <div class="sheet">
+    <div class="op">
+      <div class="opid">
+        <div class="eyebrow">APPLIED AI ENGINEER  //  USA</div>
+        <h1>Viraj Parmar</h1>
+        <p class="thesis">Applied AI engineer working across LLM systems and model evaluation.</p>
+        <p>This is my work as a game. Stage 1 is the gateway I built. Stage 2 is how I evaluate what it says.</p>
+      </div>
+      <div class="opside">
+        <div class="tagrow"><span>CAMPAIGN</span><b>2 STAGES</b></div>
+        <div class="tagrow"><span>PLAY TIME</span><b>ABOUT 9 MINUTES</b></div>
+        <div class="tagrow"><span>SOUND</span><b>ON</b></div>
+        <div class="btns"><button class="primary" id="glanceOpen">VIEW PROFILE</button></div>
+        <a class="mail" href="mailto:parmarsviraj@gmail.com">parmarsviraj@gmail.com</a>
+      </div>
+    </div>
+
+    <div class="slot big build mission">
+      <div class="slothead"><span>STAGE 01</span><b>CAMPAIGN  //  BUILD</b></div>
+      <h3>The Gateway</h3>
+      <div class="from">KEEP IT RUNNING</div>
+      <p class="what">I am off tonight, so you cover my on-call shift with my agent, Mexes. Production breaks the gateway six ways, and each one needs a different fix.</p>
+      <div class="meta"><span><b>4 MIN</b></span><span>FIRST PERSON</span><span>6 FAILURES, 1 OUTAGE</span></div>
+      <button class="ghost" data-mode="story">DEPLOY  //  STAGE 1</button>
+    </div>
+
+    <div class="slot big check mission">
+      <div class="slothead"><span>STAGE 02</span><b>CAMPAIGN  //  EVALUATE</b></div>
+      <h3>The Eval Lab</h3>
+      <div class="from">CHECK WHAT IT SAYS</div>
+      <p class="what">Built is not the same as good. Three rooms, three checks: is the new model better, is the answer accurate, and is the feature safe to ship.</p>
+      <div class="meta"><span><b>5 MIN</b></span><span>POINT AND CLICK</span><span>3 ROOMS, NO SHOOTING</span></div>
+      <button class="ghost" data-mode="lab">DEPLOY  //  STAGE 2</button>
+    </div>
+
+    <div class="slot locked">
+      <div class="slothead"><span>STAGE 03</span><b>COMING SOON</b></div>
+      <h3>Model Training</h3>
+      <p>Coming soon.</p>
+    </div>
+    <div class="slot">
+      <div class="slothead"><span>SIDE MODE</span><b>ARENA</b></div>
+      <h3>1v1 Duel</h3>
+      <p>First to 5 rounds against a bot on a three-lane arena.</p>
+      <span class="best" id="bestDuel">Wins 0</span>
+      <div class="seg" id="diff"><span>Bot</span>
+        <button data-d="easy" aria-pressed="false">EASY</button>
+        <button data-d="normal" aria-pressed="true">NORMAL</button>
+        <button data-d="hard" aria-pressed="false">HARD</button>
+      </div>
+      <button class="go" data-mode="duel">START DUEL</button>
+    </div>
+    <div class="slot">
+      <div class="slothead"><span>SIDE MODE</span><b>WARM-UP</b></div>
+      <h3>Aim Drills</h3>
+      <p>Two short drills to get used to the mouse before the campaign.</p>
+      <span class="best"><span id="bestGrid">Best 0</span>  ·  <span id="bestPeek">Best 0</span></span>
+      <div class="two"><button class="go" data-mode="grid">GRID SHOT</button><button class="go" data-mode="peek">PEEK DRILL</button></div>
+    </div>
+
+    <div class="perks">
+      <div class="slothead"><span>SETTINGS</span><b>BEFORE YOU DEPLOY</b></div>
+      <div class="setrow">
+        <div class="seg" id="gfx"><span>Graphics</span>
+          <button data-q="high" aria-pressed="true">HIGH</button>
+          <button data-q="low" aria-pressed="false">LOW</button>
+        </div>
+        <div class="seg" id="mus"><span>Music</span>
+          <button data-m="1" aria-pressed="true">ON</button>
+          <button data-m="0" aria-pressed="false">OFF</button>
+        </div>
+        <div class="seg" id="cap"><span>Frame cap</span>
+          <button data-c="60" aria-pressed="false">60</button>
+          <button data-c="144" aria-pressed="true">144</button>
+          <button data-c="0" aria-pressed="false">MAX</button>
+        </div>
+        <label for="sens">Mouse sensitivity <span id="sensVal">1.0</span>
+          <input id="sens" type="range" min="0.2" max="3" step="0.1" value="1">
+        </label>
+      </div>
+      <div class="slothead" style="margin-top:6px"><span>CONTROLS</span><b>KEYBOARD AND MOUSE</b></div>
+      <div class="keysgrid">
+        <div class="row"><span>Move / walk quietly</span><span>WASD or arrows / Shift</span></div>
+        <div class="row"><span>Shoot or choose</span><span>Left click</span></div>
+        <div class="row"><span>Crouch / jump</span><span>C / Space</span></div>
+        <div class="row"><span>Reload</span><span>R</span></div>
+        <div class="row"><span>AK-47 / knife / swap</span><span>1 / 2 / Q or wheel</span></div>
+        <div class="row"><span>Inspect weapon</span><span>F</span></div>
+        <div class="row"><span>Free the mouse</span><span>Esc</span></div>
+      </div>
+    </div>
+
+    <div class="admin">Admin: jump to <button class="ghost" id="jumpR1">STAGE 2, ROOM 1</button><button class="ghost" id="jumpR2">STAGE 2, ROOM 2</button><button class="ghost" id="jumpR3">STAGE 2, ROOM 3</button><button class="ghost" id="jumpX">STAGE 1 TO 2 HAND-OVER</button></div>
+
+        <div hidden>
+      <button data-mode="gate"><b>KEEP THE LIGHTS ON</b></button>
+      <button data-mode="museum"><b>MUSEUM AFTER HOURS</b><em id="bestPaint">Not cleared yet</em></button>
+      <div class="card" id="curator">
+        <h2>ASK THE CURATOR</h2>
+        <p class="keys" id="mexHint">Mexes, my AI agent, flies with you through the story mode. Sound on.</p>
+        <div id="voxSet" style="margin:10px 0 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--body);font-size:13px;color:#9fb0c8">
+          <label>Mexes' voice <select id="voxSel" style="max-width:230px;background:#0c1422;color:#eaf6ff;border:1px solid #2a3a55;padding:5px 6px"></select></label>
+          <label>Says my name <select id="nameSel" style="background:#0c1422;color:#eaf6ff;border:1px solid #2a3a55;padding:5px 6px"></select></label>
+          <button id="voxTest" class="ghost" style="padding:6px 12px;font-size:12px">TEST VOICE</button>
+          <span id="voxNow"></span>
+        </div>
+        <p class="keys" id="curNote">Ask about my work. Answers come from my profile.</p>
+        <div class="seg" id="curQ">
+          <button type="button">What do you build?</button>
+          <button type="button">How do you test AI?</button>
+          <button type="button">Tell me about a project</button>
+        </div>
+        <form id="curForm"><label for="curIn">Your question</label>
+          <div class="curRow"><input id="curIn" type="text" maxlength="200" autocomplete="off"><button class="ghost" type="submit">ASK</button></div>
+        </form>
+        <p id="curOut" role="status"></p>
+      </div>
+      <div class="card" id="fileCard"><h2>PLAYER FILE</h2></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="end" hidden>
+  <div class="sheet">
+    <div class="col">
+      <div class="eyebrow" id="endMode">ROUND OVER</div>
+      <div class="rank" id="endRank">RECRUIT</div>
+      <div class="card" id="endRows"></div>
+      <p id="endHook" hidden style="margin:14px 0 2px;font-family:var(--body);font-size:16px;line-height:1.45;color:#dbe6f5">The system stays up now. But are the answers any good? <b style="color:#35e0c8">That is Stage 2: The Eval Lab.</b></p>
+      <div class="btns">
+        <button class="primary" id="stage2" hidden>READY FOR STAGE 2</button>
+        <button class="primary" id="again">PLAY AGAIN</button>
+        <button class="ghost" id="toMenu">MENU</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" id="endFile" hidden><h2>PLAYER FILE</h2></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay lo" id="glance" hidden>
+  <div class="sheet">
+    <div class="op">
+      <div class="opid">
+        <div class="eyebrow">OPERATOR FILE  //  LOADOUT</div>
+        <h1>Viraj Parmar</h1>
+        <p class="thesis">Applied AI engineer working across LLM systems and model evaluation.</p>
+        <p>Production gateways, cost and reliability controls, and evaluation design for frontier models.</p>
+      </div>
+      <div class="opside">
+        <div class="tagrow"><span>CLASS</span><b>APPLIED AI ENGINEER</b></div>
+        <div class="tagrow"><span>REGION</span><b>USA</b></div>
+        <div class="tagrow"><span>IN THE FIELD</span><b>5+ YEARS</b></div>
+        <div class="btns"><button class="primary" id="glancePlay">PLAY THE GAME</button></div>
+        <p class="cantplay phone">The game needs a keyboard and mouse. Open this page on a computer to play it.</p>
+        <p class="cantplay no3d">3D graphics could not start in this browser, so the game cannot run here. Try a current desktop browser.</p>
+        <a class="mail" href="mailto:parmarsviraj@gmail.com">parmarsviraj@gmail.com</a>
+      </div>
+    </div>
+
+    <div class="slot big build">
+      <div class="slothead"><span>SLOT 01</span><b>PRIMARY  //  BUILD</b></div>
+      <h3>OcuMind AI</h3>
+      <div class="from">FOUNDING AI ENGINEER  //  AI GATEWAY</div>
+      <p class="what">Built the gateway every prompt runs through. It picks the right model for each question, survives a provider outage, and keeps the bill under a cap.</p>
+      <div class="read">
+        <div><b>4</b><span>providers behind one gateway</span></div>
+        <div><b>$0</b><span>paid vision calls for screen context</span></div>
+        <div><b>1-2s</b><span>perceived latency, with prefetch</span></div>
+      </div>
+      <div class="sub">CORE SKILLS  //  PLAYABLE IN THE GAME</div>
+      <div class="tags"><span><i>Model routing<small>Each prompt is sent to the best-suited provider across OpenAI, Claude, Gemini and xAI.</small><em>STAGE 1  ·  ROUTER</em></i></span><span><i>Provider failover<small>Ranked fallback takes over when a provider goes down.</small><em>STAGE 1  ·  OUTAGE</em></i></span><span><i>Cost controls<small>Per-user, per-model inference budgets, enforced in code.</small><em>STAGE 1  ·  BUDGETS</em></i></span><span><i>Latency engineering<small>Context prefetch and on-device OCR bring perceived latency to 1-2 seconds.</small><em>STAGE 1  ·  PREFETCH</em></i></span></div>
+      <div class="why"><em>WHY IT MATTERS</em>Reliability and unit cost decide whether an LLM product is viable at scale. This layer makes both predictable: uptime no longer depends on a single vendor, and spend is capped per user and per model.</div>
+      <button class="ghost" id="glanceS1" hidden style="display:none">DEPLOY  //  STAGE 1</button>
+    </div>
+
+    <div class="slot big check">
+      <div class="slothead"><span>SLOT 02</span><b>SECONDARY  //  EVALUATE</b></div>
+      <h3>Scale AI</h3>
+      <div class="from">AI/ML ENGINEER  //  MODEL EVALUATION</div>
+      <p class="what">Leads evaluation workstreams on frontier models. Designs the tasks, runs the quality gate, and builds the benchmarks that AI agents are tested on.</p>
+      <div class="read">
+        <div><b>200+</b><span>submissions through the quality gate</span></div>
+        <div><b>150+</b><span>verified benchmark solutions</span></div>
+        <div><b>500+</b><span>RLHF preference evaluations</span></div>
+      </div>
+      <div class="sub">CORE SKILLS  //  PLAYABLE IN THE GAME</div>
+      <div class="tags"><span><i>Preference evals<small>500+ RLHF preference evaluations feeding production reward-model training.</small><em>STAGE 2  ·  ROOM 1</em></i></span><span><i>Failure-mode analysis<small>Adversarial tasks that surface genuine model failures, not false positives.</small><em>STAGE 2  ·  ROOM 2</em></i></span><span><i>Agent evaluation<small>Reproducible benchmark environments for agents, across 10+ repositories.</small><em>STAGE 2  ·  ROOM 3</em></i></span><span><i>Rubric design<small>Multi-axis answer rubrics with clear boundaries between axes.</small><em>STAGE 2  ·  SCORING</em></i></span></div>
+      <div class="why"><em>WHY IT MATTERS</em>Shipping decisions need evidence. Structured evaluation replaces the impression that an output looks good with scored, reproducible results that a team or a client can audit.</div>
+      <button class="ghost" id="glanceS2" hidden style="display:none">DEPLOY  //  STAGE 2</button>
+    </div>
+
+    <div class="slot mid build">
+      <div class="slothead"><span>SLOT 03</span><b>AGENTS</b></div>
+      <h3>AI Agents</h3>
+      <div class="from">BUILT TO BE TRUSTED IN PRODUCTION</div>
+      <p class="what">Agents are moving from pilots into production. The two highlighted points are what teams ask for first.</p>
+      <div class="pipe">
+        <div class="on"><i>01</i><b>Secure sandbox</b><span>The agent runs in an isolated environment with least-privilege access to files, tools and data.</span><em>A mistake or an attack stays inside the sandbox.</em></div>
+        <div><i>02</i><b>Reliable</b><span>Answers stay grounded in the sources it was given. Mexes, the agent in this game, is built this way.</span></div>
+        <div><i>03</i><b>Integrated</b><span>Connects to the tools and systems a team already runs, and returns structured output they can use.</span></div>
+        <div><i>04</i><b>Evaluated</b><span>Benchmarked before release and monitored after it, because passing a test once is not enough.</span></div>
+        <div class="on"><i>05</i><b>Governed</b><span>Risky actions wait for human approval, and every action is logged against the agent that took it.</span><em>When something fails, it can be traced.</em></div>
+      </div>
+      <div class="sub">SKILLS THIS TAKES</div>
+      <div class="tags"><span>Sandboxing and isolation</span><span>Tool and function calling</span><span>Planning and orchestration</span><span>Memory and context management</span><span>Guardrails and permissions</span><span>Human-in-the-loop approval</span><span>Agent evaluation</span><span>Audit trails and tracing</span></div>
+      <div class="soon">PLAYABLE IN STAGE 2  //  ROOM 3</div>
+    </div>
+    <div class="slot mid check">
+      <div class="slothead"><span>SLOT 04</span><b>MODEL TRAINING</b></div>
+      <h3>Model Training</h3>
+      <div class="from">HOW A MODEL ACTUALLY GETS BETTER</div>
+      <p class="what">Teams now tune smaller models for one job. The two highlighted steps decide whether that pays off.</p>
+      <div class="pipe">
+        <div class="on"><i>01</i><b>Data</b><span>Collect and clean examples of the task. Hold some back as a golden set.</span><em>Data quality decides the result, not model size.</em></div>
+        <div><i>02</i><b>Fine-tune</b><span>Adapt an open-weight model with LoRA, training a small set of added weights, not the whole model.</span></div>
+        <div><i>03</i><b>Human preference</b><span>People compare two outputs and pick the better one.</span></div>
+        <div><i>04</i><b>Reward model</b><span>A second model learns those preferences and steers the next round of training.</span></div>
+        <div class="on"><i>05</i><b>Evaluate and monitor</b><span>Held-out benchmarks decide whether it ships. Monitoring in production starts the next loop.</span><em>Nothing ships without passing this step.</em></div>
+      </div>
+      <div class="sub">SKILLS THIS TAKES</div>
+      <div class="tags"><span>Dataset curation</span><span>Data labeling</span><span>Supervised fine-tuning</span><span>LoRA and PEFT</span><span>RLHF</span><span>Reward modeling</span><span>Evaluation benchmarks</span><span>Experiment tracking</span></div>
+      <div class="soon">STAGE 3  //  COMING SOON</div>
+    </div>
+    <div class="slot wide">
+      <div class="slothead"><span>SLOT 05</span><b>CAREER PROGRESSION  //  WHAT EACH ROLE REPLACED</b></div>
+      <div class="lvl">
+        <div><i>LV 1</i><h3>Softgainz</h3><div class="from">SOFTWARE ENGINEER</div><s>Business processes run by hand</s><b>Business processes automated in Python and SQL</b><em>40% less manual support effort  ·  4+ production web apps</em></div>
+        <div><i>LV 2</i><h3>HDFC Life</h3><div class="from">SOFTWARE ENGINEER</div><s>A month and 30+ people per release</s><b>An automation framework that does it in 1-2 days</b><em>Led 10 engineers across 20+ products  ·  Star Performer</em></div>
+        <div><i>LV 3</i><h3>Scale AI</h3><div class="from">AI/ML ENGINEER</div><s>Agent results nobody could re-run</s><b>Reproducible benchmarks across 10+ repositories</b><em>4 levels in under two years  ·  quality gate for 200+ submissions</em></div>
+        <div><i>LV 4</i><h3>OcuMind AI</h3><div class="from">FOUNDING AI ENGINEER</div><s>One vendor and paid vision calls</s><b>Four providers with ranked failover and $0 vision calls</b><em>Gateway built from scratch  ·  1-2s perceived latency</em></div>
+      </div>
+    </div>
+
+    <div class="perks">
+      <div class="slothead"><span>PERKS</span><b>BUILDS IT, EVALUATES IT, KEEPS IT RUNNING</b></div>
+      <div class="perkrow"><em>BUILD</em><div class="tags"><span>Python</span><span>TypeScript</span><span>FastAPI</span><span>React</span><span>Next.js</span><span>PostgreSQL</span><span>Docker</span><span>AWS</span><span>Google Cloud</span><span>CI/CD</span></div></div>
+      <div class="perkrow"><em>LLM</em><div class="tags"><span>Generative AI</span><span>LLM applications</span><span>AI agents</span><span>RAG</span><span>Vector search</span><span>Prompt engineering</span><span>Function calling</span><span>LangGraph</span></div></div>
+      <div class="perkrow"><em>EVALUATE</em><div class="tags"><span>LLM evaluation</span><span>Benchmark design</span><span>Golden datasets</span><span>RLHF</span><span>AI safety evaluation</span><span>Fine-tuning</span><span>PyTorch</span></div></div>
+      <div class="perkrow"><em>TRAINING</em><div class="tags"><span>M.S. Information Technology and Management (Data Analytics), Illinois Tech</span><span>B.S. Information Technology, Jai Hind College</span></div></div>
+      <div class="perkrow"><em>MINDSET</em><div class="tags"><span>Always learning</span><span>Always up to date</span><span>Never gives up</span></div></div>
+      <div class="perkrow"><em>OFF DUTY</em><div class="tags"><span>FPS games</span><span>Cooking</span><span>Traveling</span><span>Anime</span></div></div>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="pause" hidden>
+  <div class="col" style="align-items:center;text-align:center;flex:0 1 auto">
+    <div class="rank" style="font-size:44px">PAUSED</div>
+    <div class="btns"><button class="primary" id="resume">RESUME</button><button class="ghost" id="quit">QUIT</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="outro" hidden><div class="col" style="flex:0 1 auto;align-items:center"><div class="eyebrow">MUSEUM AFTER HOURS</div><div class="rank">THE END</div><p>A playable portfolio by Viraj Parmar, applied AI engineer</p><p>Data, training, deployment, and one model that had to be rolled back.</p><p>Thanks for playing.</p></div></div>
+<script src="lib/three.min.js"></script>
+<script src="lib/CopyShader.js"></script>
+<script src="lib/LuminosityHighPassShader.js"></script>
+<script src="lib/FXAAShader.js"></script>
+<script src="lib/EffectComposer.js"></script>
+<script src="lib/RenderPass.js"></script>
+<script src="lib/ShaderPass.js"></script>
+<script src="lib/UnrealBloomPass.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
