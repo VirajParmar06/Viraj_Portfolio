@@ -11,7 +11,9 @@ My portfolio, in a fun way: a short game you play in the browser to get to know 
 - **Profile.** The same work without playing: experience, skills and how each one maps to the game.
 - **Side modes.** A 1v1 duel against a bot and two aim drills.
 
-The game needs a keyboard and mouse. On a phone, the profile opens instead.
+The game needs a keyboard and mouse. On a phone, or in any browser that cannot run it, the profile opens instead.
+
+**Straight to the profile:** https://viraj-playable.vercel.app/#profile
 
 ## The thinking behind it
 
@@ -27,7 +29,7 @@ The game needs a keyboard and mouse. On a phone, the profile opens instead.
 - Every skill on the profile points to the place in the game where you can try it.
 - If you can't or won't play, the profile page tells the same story in a minute.
 
-**Engineering choices.** I built it the way I would build for a client: no framework it doesn't need, nothing loaded from other sites, no tracking, and a strict security policy. The same habits the game is about.
+**Engineering choices.** I built it the way I would build for a client: no framework it doesn't need, nothing loaded from other sites, cookie-free visit counts only, and a strict security policy. The same habits the game is about.
 
 **What is next.** Stage 3: model training.
 
@@ -45,8 +47,10 @@ The game needs a keyboard and mouse. On a phone, the profile opens instead.
 ## How it is built
 
 - Plain HTML, CSS and JavaScript. No framework and no build step.
+- The page itself is the profile, in plain HTML. The game is added on top only after it has drawn its first frame. So a browser with 3D switched off, a blocked script, JavaScript turned off or a lost graphics context all end on a complete page, with a note that says what happened.
 - [three.js](https://github.com/mrdoob/three.js) r128 for the 3D scenes.
-- The library and the fonts are served from this site. Nothing is loaded from another site, and the page makes no network calls of its own.
+- The library and the fonts are served from this site. Nothing is loaded from another site.
+- Visits are counted with Vercel Web Analytics. It uses no cookies and keeps only anonymous, aggregated numbers: how many people came, where from, and which part they opened (Stage 1, Stage 2, the profile), plus how often the game could not start.
 - Security headers (content security policy, no framing, no camera, microphone or location) are set in `vercel.json`.
 - The in-game voice uses the browser's built-in speech synthesis.
 
@@ -63,9 +67,12 @@ Then open http://localhost:8000. Opening `index.html` directly also works.
 | File | What it is |
 |---|---|
 | `index.html` | The page: menu, profile and all on-screen text |
+| `boot.js` | Runs first: shows the profile where the game cannot run |
 | `game.js` | The game code |
+| `analytics.js` | Cookie-free visit counting |
 | `lib/` | three.js r128 and its post-processing files |
 | `fonts/` | Chakra Petch and Barlow |
+| `img/` | Four gameplay pictures, shown on the profile where the game cannot run |
 | `favicon.svg` | Tab icon |
 | `vercel.json` | Security headers and caching rules |
 | `THIRD_PARTY.md` | Licenses for the library and fonts |
