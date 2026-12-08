@@ -1,62 +1,83 @@
-# Viraj Parmar · Playable Portfolio
+# Playable Portfolio
 
-A portfolio you can play. Stage 1 is an AI gateway you keep running. Stage 2 is an eval lab where you check what the model says. The profile page shows the same work without playing.
+My portfolio, in a fun way: a short game you play in the browser to get to know my work.
 
-It is a static site: no build step, no server code, no dependencies to install.
+**Play it:** https://viraj-playable.vercel.app/
 
-## What is in this folder
+## What is in it
 
-| File | What it is |
+- **Stage 1: The Gateway.** First person. You cover an on-call shift and keep an AI gateway running through six failures and one outage. Each fix adds a part: ranked failover, per-user budgets, local OCR, prefetch, guardrails and a local fallback.
+- **Stage 2: The Eval Lab.** Point and click. Three rooms, three checks: is the new model better, is the answer accurate, and is the feature safe to ship.
+- **Profile.** The same work without playing: experience, skills and how each one maps to the game.
+- **Side modes.** A 1v1 duel against a bot and two aim drills.
+
+The game needs a keyboard and mouse. On a phone, the profile opens instead.
+
+## The thinking behind it
+
+**Why a game.** A resume tells you what I did. I wanted people to feel what the work is like: something breaks in production, you fix it, and the fix becomes a part of the system. Ten minutes of playing explains an AI gateway better than a paragraph about one.
+
+**Why two stages.** My work has two halves, and so does shipping AI. Stage 1 is building: getting a system to stay up, stay fast and stay inside a budget. Stage 2 is evaluating: checking whether what it says is any good. A model can be built, but if it isn't checked properly it shouldn't ship. Building plus evaluation is what makes an AI safe and reliable.
+
+**Why the stages are ordered that way.** Each Stage 1 failure needs a different fix, so by the end you have assembled the whole gateway yourself. Stage 2 then asks the next question three times, each one harder: is the new model better, is this answer accurate, is this feature safe to ship. Building happens once. Evaluation never stops, because next month there is a new model.
+
+**Design rules I held to.**
+- Nobody fails Stage 1. It is there to show the work, not to gate it.
+- Mexes, the agent that guides you, never gives an answer. It only reacts to how you are doing.
+- Every skill on the profile points to the place in the game where you can try it.
+- If you can't or won't play, the profile page tells the same story in a minute.
+
+**Engineering choices.** I built it the way I would build for a client: no framework it doesn't need, nothing loaded from other sites, no tracking, and a strict security policy. The same habits the game is about.
+
+**What is next.** Stage 3: model training.
+
+## Controls
+
+| Action | Keys |
 |---|---|
-| `index.html` | The page: menu, profile and all on-screen text |
-| `game.js` | The game code |
-| `lib/` | three.js r128 and its post-processing files, served from this site |
-| `fonts/` | Chakra Petch and Barlow, served from this site |
-| `favicon.svg` | Tab icon |
-| `vercel.json` | Security headers and caching rules for Vercel |
-| `THIRD_PARTY.md` | Licenses for the library and fonts |
+| Move | WASD or arrow keys |
+| Shoot or choose | Left click |
+| Crouch / jump | C / Space |
+| Reload | R |
+| AK-47 / knife / swap | 1 / 2 / Q or mouse wheel |
+| Free the mouse | Esc |
 
-Nothing is loaded from another site. The page makes no network calls of its own.
+## How it is built
 
-## Run it on your computer
+- Plain HTML, CSS and JavaScript. No framework and no build step.
+- [three.js](https://github.com/mrdoob/three.js) r128 for the 3D scenes.
+- The library and the fonts are served from this site. Nothing is loaded from another site, and the page makes no network calls of its own.
+- Security headers (content security policy, no framing, no camera, microphone or location) are set in `vercel.json`.
+- The in-game voice uses the browser's built-in speech synthesis.
+
+## Run it locally
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Opening `index.html` by double-click also works.
+Then open http://localhost:8000. Opening `index.html` directly also works.
 
-## Push to GitHub
+## Files
 
-Create an empty repository on GitHub first (no README, no .gitignore), then in this folder:
+| File | What it is |
+|---|---|
+| `index.html` | The page: menu, profile and all on-screen text |
+| `game.js` | The game code |
+| `lib/` | three.js r128 and its post-processing files |
+| `fonts/` | Chakra Petch and Barlow |
+| `favicon.svg` | Tab icon |
+| `vercel.json` | Security headers and caching rules |
+| `THIRD_PARTY.md` | Licenses for the library and fonts |
 
-```bash
-git init
-git add .
-git commit -m "Playable portfolio"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
-git push -u origin main
-```
+## License
 
-## Deploy on Vercel
+The code in this repository is released under the [MIT License](LICENSE).
 
-1. On the Vercel dashboard, start a new project and import the GitHub repository.
-2. Framework Preset: **Other**. (`vercel.json` already sets this.)
-3. Leave the Build Command empty and do not set an Output Directory. Root Directory stays `./`.
-4. Click **Deploy**.
+The portfolio content is not covered by that license. My name, the profile text, career details and project descriptions are © 2026 Viraj Parmar, all rights reserved.
 
-Every later `git push` to `main` redeploys the site.
+Third-party files keep their own licenses. See [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## After the first deploy, check these
+## Contact
 
-- The menu loads with the 3D build site behind it, and **View Profile** opens.
-- Stage 1 and Stage 2 both start, and Mexes speaks (browser voice).
-- On a phone the profile opens directly, with a note that the game needs a keyboard and mouse.
-- In the browser's developer tools, the Console shows no red errors. A "Refused to load" message there would mean the security policy in `vercel.json` is blocking something.
-
-## Notes
-
-- **Voice.** Mexes uses the browser's built-in voice. To use a voice service later, add a server function (for example `api/speak.js`) that holds the API key in a Vercel environment variable. Never put the key in `index.html` or `game.js`: everything in those files is public.
-- **Security headers.** `vercel.json` only allows scripts, styles and fonts from this site, blocks other sites from framing the page, and turns off camera, microphone and location. If you add an outside service later, its address must be added to the `Content-Security-Policy` line.
-- **What a visitor can read.** Any website's files are readable by its visitors. That includes the answers to the Stage 2 rooms and the code for the two archived modes, which are in `game.js`. There is no personal data in the files beyond what the profile page shows.
+parmarsviraj@gmail.com
